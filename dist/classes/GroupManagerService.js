@@ -22,24 +22,51 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.spinalCategory = exports.spinalGroup = void 0;
 const spinal_env_viewer_graph_service_1 = require("spinal-env-viewer-graph-service");
 const spinal_core_connectorjs_type_1 = require("spinal-core-connectorjs_type");
-const spinal_env_viewer_context_geographic_service_1 = require("spinal-env-viewer-context-geographic-service");
+const spinal_env_viewer_context_geographic_service_1 = __importDefault(require("spinal-env-viewer-context-geographic-service"));
 const spinal_model_bmsnetwork_1 = require("spinal-model-bmsnetwork");
-const SpinalGroup_1 = require("./SpinalGroup");
-const SpinalCategory_1 = require("./SpinalCategory");
-const constants_1 = require("./constants");
+const SpinalGroup_1 = __importDefault(require("./SpinalGroup"));
+const SpinalCategory_1 = __importDefault(require("./SpinalCategory"));
+const constants_1 = __importStar(require("./constants"));
 const spinal_env_viewer_plugin_event_emitter_1 = require("spinal-env-viewer-plugin-event-emitter");
 exports.spinalGroup = new SpinalGroup_1.default();
 exports.spinalCategory = new SpinalCategory_1.default();
@@ -47,17 +74,15 @@ class GroupManagerService {
     constructor() {
         this.constants = constants_1.default;
     }
-    createGroupContext(contextName, childrenType, graph) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const contexts = yield this._getContexts(graph);
-            let contextFound = contexts.find((context) => context.name.get() === contextName);
-            if (typeof contextFound !== 'undefined')
-                return Promise.resolve(spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(contextFound.id.get()));
-            return spinal_env_viewer_graph_service_1.SpinalGraphService.addContext(contextName, `${childrenType}${constants_1.CONTEXTGROUP_TYPE_END}`, new spinal_core_connectorjs_type_1.Model({
-                name: contextName,
-                childType: childrenType,
-            }));
-        });
+    async createGroupContext(contextName, childrenType, graph) {
+        const contexts = await this._getContexts(graph);
+        let contextFound = contexts.find((context) => context.name.get() === contextName);
+        if (typeof contextFound !== 'undefined')
+            return Promise.resolve(spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(contextFound.id.get()));
+        return spinal_env_viewer_graph_service_1.SpinalGraphService.addContext(contextName, `${childrenType}${constants_1.CONTEXTGROUP_TYPE_END}`, new spinal_core_connectorjs_type_1.Model({
+            name: contextName,
+            childType: childrenType,
+        }));
     }
     getGroupContexts(childType, graph) {
         graph = graph || spinal_env_viewer_graph_service_1.SpinalGraphService.getGraph();
@@ -89,28 +114,26 @@ class GroupManagerService {
     getGroups(nodeId) {
         return exports.spinalGroup.getGroups(nodeId);
     }
-    linkElementToGroup(contextId, groupId, elementId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            var _a;
-            const category = yield this.getGroupCategory(groupId);
-            if (typeof category === 'undefined') {
-                throw new Error('Group has no category');
-            }
-            const group = yield this.elementIsInCategorie(category.id.get(), elementId);
-            const result = { old_group: (_a = group === null || group === void 0 ? void 0 : group.id) === null || _a === void 0 ? void 0 : _a.get(), newGroup: groupId };
-            if (result.old_group === result.newGroup)
-                return result;
-            if (typeof group !== 'undefined') {
-                yield this.unLinkElementToGroup(group.id.get(), elementId);
-                result.old_group = group.id.get();
-            }
-            yield exports.spinalGroup.linkElementToGroup(contextId, groupId, elementId);
-            spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.emit(constants_1.ELEMENT_LINKED_TO_GROUP_EVENT, {
-                groupId,
-                elementId,
-            });
+    async linkElementToGroup(contextId, groupId, elementId) {
+        var _a;
+        const category = await this.getGroupCategory(groupId);
+        if (typeof category === 'undefined') {
+            throw new Error('Group has no category');
+        }
+        const group = await this.elementIsInCategorie(category.id.get(), elementId);
+        const result = { old_group: (_a = group === null || group === void 0 ? void 0 : group.id) === null || _a === void 0 ? void 0 : _a.get(), newGroup: groupId };
+        if (result.old_group === result.newGroup)
             return result;
+        if (typeof group !== 'undefined') {
+            await this.unLinkElementToGroup(group.id.get(), elementId);
+            result.old_group = group.id.get();
+        }
+        await exports.spinalGroup.linkElementToGroup(contextId, groupId, elementId);
+        spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.emit(constants_1.ELEMENT_LINKED_TO_GROUP_EVENT, {
+            groupId,
+            elementId,
         });
+        return result;
     }
     elementIsLinkedToGroup(groupId, elementId) {
         return exports.spinalGroup.elementIsLinkedToGroup(groupId, elementId);
@@ -191,14 +214,12 @@ class GroupManagerService {
     deleteCategoryFromGraph(categoryId) {
         return exports.spinalCategory.deleteCategoryFromGraph(categoryId, exports.spinalGroup);
     }
-    deleteContextFromGraph(contextId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const categories = yield exports.spinalCategory.getCategories(contextId);
-            for (const category of categories) {
-                yield this.deleteCategoryFromGraph(category.id.get());
-            }
-            yield spinal_env_viewer_graph_service_1.SpinalGraphService.removeFromGraph(contextId);
-        });
+    async deleteContextFromGraph(contextId) {
+        const categories = await exports.spinalCategory.getCategories(contextId);
+        for (const category of categories) {
+            await this.deleteCategoryFromGraph(category.id.get());
+        }
+        await spinal_env_viewer_graph_service_1.SpinalGraphService.removeFromGraph(contextId);
     }
     ////////////////////////////////////////////////////////////////////
     //                      PRIVATES                                  //

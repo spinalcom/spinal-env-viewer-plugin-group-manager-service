@@ -11,6 +11,9 @@
 	"keywords": [],
 	"author": "",
 	"license": "ISC",
+	"engines": {
+		"node": ">=24"
+	},
 	"dependencies": {
 		"spinal-core-connectorjs_type": "git+https://github.com/spinalcom/spinal-core-connectorjs_type.git",
 		"spinal-env-viewer-graph-service": "git+https://github.com/spinalcom/Spinal-Graph-Service.git",
@@ -19,8 +22,7 @@
 		"spinal-env-viewer-plugin-event-emitter": "git+https://github.com/spinalcom/spinal-env-viewer-plugin-event-emitter.git"
 	},
 	"devDependencies": {
-		"@types/node": "^18.8.2",
-		"ts-loader": "^9.4.2",
-		"typescript": "^5.3.3"
+		"spinal-model-graph": "git+https://github.com/spinalcom/spinal-model-graph.git",
+		"typescript": "^6.0.3"
 	}
 }
