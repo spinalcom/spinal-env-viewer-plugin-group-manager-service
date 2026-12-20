@@ -12,7 +12,7 @@
 	"author": "",
 	"license": "ISC",
 	"engines": {
-		"node": ">=24"
+		"node": ">=20.19"
 	},
 	"dependencies": {
 		"spinal-core-connectorjs_type": "git+https://github.com/spinalcom/spinal-core-connectorjs_type.git",
