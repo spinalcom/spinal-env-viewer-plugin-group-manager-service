@@ -26,6 +26,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const spinal_env_viewer_graph_service_1 = require("spinal-env-viewer-graph-service");
 const constants_1 = require("./constants");
 const spinal_core_connectorjs_type_1 = require("spinal-core-connectorjs_type");
+const childrenIds_1 = require("./childrenIds");
 class SpinalCategory {
     constructor() {
         this.CATEGORY_TYPE = constants_1.CATEGORY_TYPE;
@@ -70,12 +71,14 @@ class SpinalCategory {
     async elementIsInCategorie(categoryId, elementId) {
         const realNode = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(categoryId);
         const children = await realNode.getChildren([constants_1.CATEGORY_TO_GROUP_RELATION]);
-        let itemFound = children.find((child) => {
-            const childrenIds = child.getChildrenIds();
-            return childrenIds.find((el) => {
-                return el === elementId;
-            });
-        });
+        // (a group past 256 elements does not list them with its node on a converted hub: asked to the hub)
+        let itemFound;
+        for (const child of children) {
+            if ((await (0, childrenIds_1.childrenIdsOf)(child)).indexOf(elementId) !== -1) {
+                itemFound = child;
+                break;
+            }
+        }
         if (itemFound) {
             spinal_env_viewer_graph_service_1.SpinalGraphService._addNode(itemFound);
             return spinal_env_viewer_graph_service_1.SpinalGraphService.getInfo(itemFound.getId().get());

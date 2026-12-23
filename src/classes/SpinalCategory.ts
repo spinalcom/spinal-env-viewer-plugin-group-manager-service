@@ -37,6 +37,7 @@ import {
 } from './constants';
 
 import { Model } from 'spinal-core-connectorjs_type';
+import { childrenIdsOf } from './childrenIds';
 import { ICategoryInfo } from '../interfaces/ICategoryInfo';
 import { AnySpinalRelation } from 'spinal-model-graph';
 import type SpinalGroup from './SpinalGroup';
@@ -110,12 +111,14 @@ export default class SpinalCategory {
   ): Promise<SpinalNodeRef | undefined> {
     const realNode = SpinalGraphService.getRealNode(categoryId);
     const children = await realNode.getChildren([CATEGORY_TO_GROUP_RELATION]);
-    let itemFound = children.find((child: SpinalNode) => {
-      const childrenIds = child.getChildrenIds();
-      return childrenIds.find((el) => {
-        return el === elementId;
-      });
-    });
+    // (a group past 256 elements does not list them with its node on a converted hub: asked to the hub)
+    let itemFound: SpinalNode | undefined;
+    for (const child of children) {
+      if ((await childrenIdsOf(child)).indexOf(elementId) !== -1) {
+        itemFound = child;
+        break;
+      }
+    }
     if (itemFound) {
       SpinalGraphService._addNode(itemFound);
       return SpinalGraphService.getInfo(itemFound.getId().get());
