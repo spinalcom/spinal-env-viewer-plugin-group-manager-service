@@ -6,7 +6,7 @@ export default class SpinalGroup {
     constructor();
     addGroup(contextId: string, categoryId: string, groupName: string, groupColor: string, groupIcon?: string): Promise<SpinalNode | undefined>;
     linkElementToGroup(contextId: string, groupId: string, elementId: string): Promise<SpinalNode<any>>;
-    elementIsLinkedToGroup(groupId: string, elementId: string): boolean;
+    elementIsLinkedToGroup(groupId: string, elementId: string): Promise<boolean>;
     unLinkElementToGroup(groupId: string, elementId: string): Promise<boolean | void>;
     getElementsLinkedToGroup(groupId: string): Promise<SpinalNodeRef[]>;
     getGroups(nodeId: string): Promise<SpinalNodeRef[]>;

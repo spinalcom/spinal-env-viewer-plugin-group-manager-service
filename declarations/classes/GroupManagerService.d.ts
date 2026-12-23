@@ -41,7 +41,7 @@ export default class GroupManagerService {
         old_group: string;
         newGroup: string;
     }>;
-    elementIsLinkedToGroup(groupId: string, elementId: string): boolean;
+    elementIsLinkedToGroup(groupId: string, elementId: string): Promise<boolean>;
     elementIsInCategorie(categoryId: string, elementId: string): Promise<SpinalNodeRef | undefined>;
     unLinkElementToGroup(groupId: string, elementId: string): Promise<boolean | void>;
     getElementsLinkedToGroup(groupId: string): Promise<SpinalNodeRef[]>;

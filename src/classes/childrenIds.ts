@@ -24,6 +24,7 @@
 
 
 import type { SpinalNode } from 'spinal-model-graph';
+import { SpinalGraphService } from 'spinal-env-viewer-graph-service';
 
 /**
  * The info.id of every child of a node, on every line of spinal-model-graph. The synchronous getChildrenIds() answers
@@ -45,4 +46,15 @@ export async function childrenIdsOf(node: SpinalNode<any>): Promise<string[]> {
     else ids.push(...relation.getChildrenIds());
   }
   return ids;
+}
+
+/**
+ * SpinalGraphService.getChildrenIds(nodeId) on every layout: the same answer for a node the graph service has
+ * (registered) on a hub not converted, the ids asked to the hub past 256 children on a converted hub. A node the
+ * service does not have gives what the service gives (undefined).
+ */
+export async function childrenIdsOfId(nodeId: string): Promise<string[]> {
+  const node = SpinalGraphService.getRealNode(nodeId);
+  if (!node) return SpinalGraphService.getChildrenIds(nodeId);
+  return childrenIdsOf(node);
 }

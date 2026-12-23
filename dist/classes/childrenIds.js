@@ -24,6 +24,8 @@
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.childrenIdsOf = childrenIdsOf;
+exports.childrenIdsOfId = childrenIdsOfId;
+const spinal_env_viewer_graph_service_1 = require("spinal-env-viewer-graph-service");
 /**
  * The info.id of every child of a node, on every line of spinal-model-graph. The synchronous getChildrenIds() answers
  * on a hub not converted, and with spinal-model-graph 4 on a converted hub when the node's relations are listed with
@@ -49,5 +51,16 @@ async function childrenIdsOf(node) {
             ids.push(...relation.getChildrenIds());
     }
     return ids;
+}
+/**
+ * SpinalGraphService.getChildrenIds(nodeId) on every layout: the same answer for a node the graph service has
+ * (registered) on a hub not converted, the ids asked to the hub past 256 children on a converted hub. A node the
+ * service does not have gives what the service gives (undefined).
+ */
+async function childrenIdsOfId(nodeId) {
+    const node = spinal_env_viewer_graph_service_1.SpinalGraphService.getRealNode(nodeId);
+    if (!node)
+        return spinal_env_viewer_graph_service_1.SpinalGraphService.getChildrenIds(nodeId);
+    return childrenIdsOf(node);
 }
 //# sourceMappingURL=childrenIds.js.map

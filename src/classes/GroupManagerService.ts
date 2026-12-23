@@ -173,7 +173,7 @@ export default class GroupManagerService {
     return result;
   }
 
-  public elementIsLinkedToGroup(groupId: string, elementId: string): boolean {
+  public elementIsLinkedToGroup(groupId: string, elementId: string): Promise<boolean> {
     return spinalGroup.elementIsLinkedToGroup(groupId, elementId);
   }
 

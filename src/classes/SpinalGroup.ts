@@ -44,6 +44,7 @@ import { Model } from 'spinal-core-connectorjs_type';
 import geographicService from 'spinal-env-viewer-context-geographic-service';
 import { SpinalBmsEndpoint } from 'spinal-model-bmsnetwork';
 import { IGroupInfo } from '../interfaces/IGroupInfo';
+import { childrenIdsOfId } from './childrenIds';
 
 export default class SpinalGroup {
   public CATEGORY_TO_GROUP_RELATION: string = CATEGORY_TO_GROUP_RELATION;
@@ -120,8 +121,10 @@ export default class SpinalGroup {
     throw Error(`${elementInfo.type.get()} cannot be linked to this group.`);
   }
 
-  public elementIsLinkedToGroup(groupId: string, elementId: string): boolean {
-    let childrenIds = SpinalGraphService.getChildrenIds(groupId);
+  // (a group past 256 elements does not list them with its node on a converted hub: asked to the hub, so async; its
+  // only caller, the room manager's checkbox, already reads it with .then)
+  public async elementIsLinkedToGroup(groupId: string, elementId: string): Promise<boolean> {
+    let childrenIds = await childrenIdsOfId(groupId);
     return childrenIds.indexOf(elementId) !== -1;
   }
 

@@ -6,3 +6,9 @@ import type { SpinalNode } from 'spinal-model-graph';
  * 'children-not-listed' and the ids of that relation are asked to the hub (getChildrenIdsAsync, nothing loaded).
  */
 export declare function childrenIdsOf(node: SpinalNode<any>): Promise<string[]>;
+/**
+ * SpinalGraphService.getChildrenIds(nodeId) on every layout: the same answer for a node the graph service has
+ * (registered) on a hub not converted, the ids asked to the hub past 256 children on a converted hub. A node the
+ * service does not have gives what the service gives (undefined).
+ */
+export declare function childrenIdsOfId(nodeId: string): Promise<string[]>;

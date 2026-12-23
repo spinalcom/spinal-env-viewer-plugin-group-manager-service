@@ -31,6 +31,7 @@ const constants_1 = require("./constants");
 const spinal_core_connectorjs_type_1 = require("spinal-core-connectorjs_type");
 const spinal_env_viewer_context_geographic_service_1 = __importDefault(require("spinal-env-viewer-context-geographic-service"));
 const spinal_model_bmsnetwork_1 = require("spinal-model-bmsnetwork");
+const childrenIds_1 = require("./childrenIds");
 class SpinalGroup {
     constructor() {
         this.CATEGORY_TO_GROUP_RELATION = constants_1.CATEGORY_TO_GROUP_RELATION;
@@ -67,8 +68,10 @@ class SpinalGroup {
         }
         throw Error(`${elementInfo.type.get()} cannot be linked to this group.`);
     }
-    elementIsLinkedToGroup(groupId, elementId) {
-        let childrenIds = spinal_env_viewer_graph_service_1.SpinalGraphService.getChildrenIds(groupId);
+    // (a group past 256 elements does not list them with its node on a converted hub: asked to the hub, so async; its
+    // only caller, the room manager's checkbox, already reads it with .then)
+    async elementIsLinkedToGroup(groupId, elementId) {
+        let childrenIds = await (0, childrenIds_1.childrenIdsOfId)(groupId);
         return childrenIds.indexOf(elementId) !== -1;
     }
     async unLinkElementToGroup(groupId, elementId) {
